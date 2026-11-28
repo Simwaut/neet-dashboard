@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#162d36">
+<title>School Health Promotion survey · county challenge scores</title>
+<style>
+:root{
+  --bg:#f6f8f8;--panel:#ffffff;--fg:#162d36;--muted:#5b6f76;--line:#dde4e6;
+  --accent:#1f7a8c;--accent-soft:#d7ecef;--bar:#c4ced1;--crit:#c0392b;--grid:#e8edee;
+  --radius:10px;--shadow:0 6px 24px rgba(22,45,54,.12);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1f25;--panel:#162d36;--fg:#e8f0f2;--muted:#9fb3b9;--line:#24424d;--accent:#4fb3c4;--accent-soft:#1d4450;--bar:#3a5560;--crit:#e0675a;--grid:#21404b;--shadow:0 6px 24px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 48px;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(24px,3.2vw,34px);line-height:1.2;margin:0}
+h2{font-size:17px;font-weight:600;margin:0}
+.eyebrow{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px}
+.sub{color:var(--muted);font-size:13px;margin:6px 0 0}
+.lede{margin:14px 0 0;max-width:72ch}
+.note{color:var(--muted);font-size:13px;margin:4px 0 0;max-width:80ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:wrap;gap:2px}
+.tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;padding:9px 13px;font:inherit;color:var(--muted);cursor:pointer;margin-bottom:-1px}
+.tab:hover{color:var(--fg)}
+.tab.is-active{color:var(--fg);border-bottom-color:var(--accent);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:14px;padding-bottom:10px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+select{font:inherit;font-size:14px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+.ov{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2fr);gap:20px;align-items:start}
+@media (max-width:820px){.ov{grid-template-columns:1fr}}
+.toplist{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.tc{display:grid;grid-template-columns:32px 1fr auto;gap:2px 10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.tc-rank{grid-row:span 2;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;background:var(--accent)}
+.tc-name{font-weight:600}
+.tc-score{font-family:var(--serif);font-size:22px;font-variant-numeric:tabular-nums;text-align:right}
+.tc-meta{grid-column:2 / 4;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.meter{flex:1;height:4px;border-radius:2px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+.chartbox{position:relative;min-height:200px}
+.chartbox svg{display:block;width:100%}
+.chartbox text{font-size:12px;fill:var(--muted);font-family:var(--sans)}
+.chartbox text.top{fill:var(--fg);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:8px;padding:8px 10px;font-size:12px;max-width:260px;z-index:5}
+.tip b{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12px;color:var(--muted)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.grad{display:inline-block;width:120px;height:10px;border-radius:2px;vertical-align:-1px;margin:0 6px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--crit) 85%,transparent));border:1px solid var(--line)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{color:var(--muted);font-weight:600;background:var(--panel);white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+tbody tr:hover td{background:color-mix(in srgb,var(--fg) 4%,transparent)}
+tr.is-top td{font-weight:600}
+tr.is-top td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.heat td.hc,.heat th.hc{text-align:center;min-width:66px}
+.heat th.hc{white-space:normal;font-size:12px}
+.heat td.hc{border-left:2px solid var(--panel)}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.worse{color:var(--fg)}
+.pill.muted{opacity:.7}
+.ptsbar{display:inline-block;width:48px;height:6px;border-radius:3px;background:var(--grid);margin-left:8px;vertical-align:middle;overflow:hidden}
+.ptsbar i{display:block;height:100%}
+.summary{display:flex;flex-wrap:wrap;gap:24px;margin:0 0 14px}
+.stat{display:flex;flex-direction:column}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-family:var(--serif);font-size:22px;font-variant-numeric:tabular-nums}
+.method{columns:2 340px;column-gap:32px}
+.method div{break-inside:avoid;margin-bottom:14px}
+.method b{display:block;margin-bottom:2px}
+.ind-desc{font-size:13px;color:var(--muted);margin:8px 0 14px}
+footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+@media print{body{background:#fff}.tabs,.filters select{display:none}section[hidden]{display:block!important}section{break-before:page}.card{border:0;padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">School Health Promotion survey · Finland</p>
+    <h1>Which wellbeing services counties face the greatest youth wellbeing challenges?</h1>
+    <p class="sub">Pupils in 8th and 9th grade (age 14–15) · 21 wellbeing services counties, City of Helsinki and Åland · THL Sotkanet export</p>
+    <p class="lede">Scored on <b id="n-ind">—</b> indicators (<span id="scheme-label">—</span>), the <span id="topn-word">—</span> areas with the highest challenge scores are <b id="lede-top">—</b>.</p>
+  </header>
+
+  <div class="toolbar">
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="tab is-active" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="themes">Themes</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="county">County profile</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="indicator">Indicators</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="table">Full ranking</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="method">Method</button>
+    </nav>
+    <div class="filters">
+      <label class="field">Survey year
+        <select id="ctl-scheme">
+          <option value="Latest">Most recent per indicator</option>
+          <option value="2025">2025 only</option>
+          <option value="2023">2023 only</option>
+          <option value="2021">2021 only</option>
+        </select>
+      </label>
+      <label class="field">Highlight
+        <select id="ctl-topn">
+          <option value="4">Top 4</option>
+          <option value="5">Top 5</option>
+          <option value="6" selected>Top 6</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <section id="overview" role="tabpanel">
+    <div class="ov">
+      <div class="card">
+        <h2>Greatest challenges</h2>
+        <p class="note">Total points across all indicators. The bar shows the share of the maximum possible score.</p>
+        <div class="toplist" id="top-cards"></div>
+      </div>
+      <div class="card">
+        <div class="panel-head">
+          <div>
+            <h2>Total challenge score, all 23 areas</h2>
+            <p class="note">Per indicator: 23 points for the most challenging result, 1 for the least. Higher total = greater challenges.</p>
+          </div>
+          <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Highlighted counties</span><span><i class="sw" style="background:var(--bar)"></i>Other areas</span></div>
+        </div>
+        <div class="chartbox" id="rank-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="themes" role="tabpanel" hidden>
+    <div class="card">
+      <div class="panel-head">
+        <div>
+          <h2>Where the challenges lie</h2>
+          <p class="note">Average points per indicator within each theme. 12 is the middle; darker cells show the themes that push a county's total up, which can point to where NEET prevention could start.</p>
+        </div>
+        <div class="legend"><span>1 (best)<i class="grad"></i>23 (most challenging)</span></div>
+      </div>
+      <div class="tablewrap">
+        <table class="heat">
+          <thead><tr><th class="num">#</th><th>Area</th><th class="hc">School engagement</th><th class="hc">Mental health</th><th class="hc">Family &amp; income</th><th class="hc">Safety &amp; violence</th><th class="hc">Substances &amp; sexual health</th><th class="hc">Lifestyle &amp; physical</th><th class="hc">Support services</th></tr></thead>
+          <tbody id="theme-heat"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="county" role="tabpanel" hidden>
+    <div class="card">
+      <div class="panel-head">
+        <div>
+          <h2>County profile</h2>
+          <p class="note">Every indicator for one area, sorted by the points it adds to the total.</p>
+        </div>
+        <label class="field">Area <select id="county-select"></select></label>
+      </div>
+      <div class="summary" id="county-summary"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Indicator</th><th>Theme</th><th class="num">Year</th><th class="num">%</th><th class="num">Points</th><th>Scoring</th></tr></thead>
+          <tbody id="county-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="indicator" role="tabpanel" hidden>
+    <div class="card">
+      <div class="panel-head">
+        <div>
+          <h2>Indicator explorer</h2>
+          <p class="note">Percentages for one indicator across all areas, with the points each area gets.</p>
+        </div>
+        <label class="field">Indicator <select id="ind-select" style="max-width:420px"></select></label>
+      </div>
+      <p class="ind-desc" id="ind-info">—</p>
+      <div class="chartbox" id="ind-chart"></div>
+    </div>
+  </section>
+
+  <section id="table" role="tabpanel" hidden>
+    <div class="card">
+      <div class="panel-head"><h2>Full ranking</h2></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th class="num">Rank</th><th>Area</th><th class="num">Total score</th><th class="num">Max possible</th><th class="num">% of max</th><th class="num">Indicators</th></tr></thead>
+          <tbody id="rank-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="method" role="tabpanel" hidden>
+    <div class="card">
+      <div class="panel-head"><h2>How the scores were calculated</h2></div>
+      <div class="method">
+        <div><b>Ranking</b>For each indicator, the 23 areas are ranked on their percentage. The most challenging result gets 23 points, the least challenging 1 point, the rest 2–22. The total score is the sum over all indicators.</div>
+        <div><b>Direction</b>For most indicators a higher percentage is worse (e.g. school burnout, symptoms of depression). For 12 indicators a higher percentage is better (e.g. likes studying, satisfied with life, exercises daily, doesn't use alcohol). For these the points are reversed, so the lowest percentage gets 23 points.</div>
+        <div><b>Not scored</b>Visits to the school nurse, psychologist and social worker are shown but not scored: a high share could mean more problems or better access to services.</div>
+        <div><b>Ties</b>Many values are whole percentages, so ties are common. Tied areas share the average of the points they occupy (e.g. two areas tied for highest each get 22.5).</div>
+        <div><b>Missing value</b>Åland has no MOVE! physical functioning result; it gets the middle score (12) for that indicator, and the other 22 areas are spread over 1–23.</div>
+        <div><b>Survey years</b>The survey runs every two years. "Most recent per indicator" uses each indicator's latest year (2025 for most, 2023 or 2021 for indicators THL has discontinued; MOVE! uses 2025). The single-year options use only indicators measured in that year, so their maximum score differs.</div>
+        <div><b>Military service</b>Not part of this survey file, so nothing had to be removed for it.</div>
+        <div><b>Caution</b>All indicators weigh the same, and a rank difference can come from a 1-point difference in percentage. The score shows where challenges cluster; it does not show that these factors cause NEET.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Data: THL Sotkanet, School Health Promotion study (export supplied by the project group). Student research dashboard, not an official THL service. Associations between areas do not establish causation.</footer>
+</div>
+
+<script>
+const DATA = {"areas":["Central Finland","Central Ostrobothnia","Central Uusimaa","City of Helsinki","East Uusimaa","Kainuu","Kanta-Häme","Kymenlaakso","Lapland","North Karelia","North Ostrobothnia","North Savo","Ostrobothnia","Pirkanmaa","Päijät-Häme","Satakunta","South Karelia","South Ostrobothnia","South Savo","Southwest Finland","Vantaa and Kerava","West Uusimaa","Åland"],"indicators":[{"id":24,"short":"Participates in hobbies at least once a week","name":"Participates in hobbies at least once a week, % of students in 8th and 9th year of comprehensive school (2025-)","theme":"Lifestyle & physical health","dir":"positive"},{"id":28,"short":"Bullying stopped or decreased after a school employee found out about it","name":"Bullying stopped or decreased after a school employee found out about it, % of students in 8th and 9th year of comprehensive school (2025-)","theme":"Safety, violence & discrimination","dir":"positive"},{"id":319,"short":"Does not eat breakfast every school morning","name":"Does not eat breakfast every school morning, as % of all pupils in 8th and 9th year of comprehensive school","theme":"Lifestyle & physical health","dir":"negative"},{"id":3241,"short":"Has experienced discrimination at school or leisure time","name":"Has experienced discrimination at school or leisure time, % of pupils in 8th and 9th year of comprehensive school (2021-)","theme":"Safety, violence & discrimination","dir":"negative"},{"id":3244,"short":"Feels enthusiasm for school","name":"Feels enthusiasm for school, % of pupils in 8th and 9th year of comprehensive school (2021-)","theme":"School engagement","dir":"positive"},{"id":3247,"short":"Health examination was personal and conversational","name":"Health examination was personal and conversational, % of pupils in 8th and 9th year of comprehensive school (2023-)","theme":"Access to support services","dir":"positive"},{"id":3722,"short":"School burnout","name":"School burnout, % of students in 8th and 9th year of comprehensive school","theme":"School engagement","dir":"negative"},{"id":3725,"short":"Less than 8 hours of sleep on school nights","name":"Less than 8 hours of sleep on school nights, as % of all pupils in 8th and 9th year of comprehensive school","theme":"Lifestyle & physical health","dir":"negative"},{"id":3728,"short":"Likes studying","name":"Likes studying, % of students in 8th and 9th year of comprehensive school","theme":"School engagement","dir":"positive"},{"id":4700,"short":"Satisfied with his or her life at the moment","name":"Satisfied with his or her life at the moment, % of pupils in 8th and 9th year of comprehensive school (2017-)","theme":"Mental health & life satisfaction","dir":"positive"},{"id":4703,"short":"Does not see herself or himself as an important member of the school and classroom community","name":"Does not see herself or himself as an important member of the school and classroom community, % of pupils in 8th and 9th year of comprehensive school (2017-2023)","theme":"School engagement","dir":"negative"},{"id":4727,"short":"Exercises for at least one hour per day","name":"Exercises for at least one hour per day, % of pupils in 8th and 9th year of comprehensive school (2017-)","theme":"Lifestyle & physical health","dir":"positive"},{"id":4733,"short":"Uses e-cigarettes every day","name":"Uses e-cigarettes every day, % of pupils in 8th and 9th year of comprehensive school","theme":"Substance use & sexual health","dir":"negative"},{"id":4736,"short":"Doesn't use alcohol","name":"Doesn't use alcohol, % of students in 8th and 9th year of comprehensive school","theme":"Substance use & sexual health","dir":"positive"},{"id":4739,"short":"Uses alcohol every week","name":"Uses alcohol every week, % of pupils in 8th and 9th year of comprehensive school","theme":"Substance use & sexual health","dir":"negative"},{"id":4745,"short":"Difficulties with learning skills","name":"Difficulties with learning skills, % of pupils in 8th and 9th year of comprehensive school (2017-)","theme":"School engagement","dir":"negative"},{"id":4748,"short":"Absent without permission at least on a weekly basis","name":"Absent without permission at least on a weekly basis, % of pupils in 8th and 9th year of comprehensive school (2017-)","theme":"School engagement","dir":"negative"},{"id":4754,"short":"Caring and fair treatment by teacher","name":"Caring and fair treatment by teacher, % of pupils in the 8th and 9th year of comprehensive school (-2023)","theme":"School engagement","dir":"positive"},{"id":4760,"short":"Family's perceived financial situation is moderate or poorer","name":"Family's perceived financial situation is moderate or poorer, % of pupils in 8th and 9th year of comprehensive school","theme":"Family & socioeconomic background","dir":"negative"},{"id":4763,"short":"At least one of the parents is unemployed","name":"At least one of the parents is unemployed, % of pupils in 8th and 9th year of comprehensive school (2017-2023)","theme":"Family & socioeconomic background","dir":"negative"},{"id":4781,"short":"Has experienced sexual harassment at school during the previous year","name":"Has experienced sexual harassment at school during the previous year, % of students in 8th and 9th year of comprehensive school (2017-)","theme":"Safety, violence & discrimination","dir":"negative"},{"id":4793,"short":"Has been unable to get help and support from a school health nurse regardless of need during the school year","name":"Has been unable to get help and support from a school health nurse regardless of need during the school year, % of pupils in 8th and 9th year of comprehensive school (2017-2023)","theme":"Access to support services","dir":"negative"},{"id":4796,"short":"Has been unable to get help and support from a school social worker regardless of need during the school year","name":"Has been unable to get help and support from a school social worker regardless of need during the school year, % of pupils in 8th and 9th year of comprehensive school (2017-2023)","theme":"Access to support services","dir":"negative"},{"id":4808,"short":"Young person's health examination realised with good quality","name":"Young person's health examination realised with good quality, % of pupils in 8th and 9th year of comprehensive school (2017-2021)","theme":"Access to support services","dir":"positive"},{"id":4855,"short":"Symptoms of depression lasting two weeks or over","name":"Symptoms of depression lasting two weeks or over, % of pupils in 8th and 9th year of comprehensive school (2017-)","theme":"Mental health & life satisfaction","dir":"negative"},{"id":4861,"short":"Visited a school nurse for reasons other than a health inspection during the school year","name":"Visited a school nurse for reasons other than a health inspection during the school year, % of students in 8th and 9th year of comprehensive school (2017-)","theme":"Access to support services","dir":"excluded"},{"id":4864,"short":"Visited a school social worker during the school year","name":"Visited a school social worker during the school year, % of pupils in 8th and 9th year of comprehensive school (2017-)","theme":"Access to support services","dir":"excluded"},{"id":4867,"short":"Visited a school psychologist during the school year","name":"Visited a school psychologist during the school year, as % of all pupils in 8th and 9th year of comprehensive school (2017-)","theme":"Access to support services","dir":"excluded"},{"id":4870,"short":"The proportion of young people whose mother's highest level of education is basic education","name":"The proportion of young people whose mother's highest level of education is basic education, % of pupils in 8th and 9th year of comprehensive school (2017-2023)","theme":"Family & socioeconomic background","dir":"negative"},{"id":4893,"short":"Engages in a hobby at least on one day a week","name":"Engages in a hobby at least on one day a week, % of pupils in 8th and 9th year of comprehensive school (2019-2023)","theme":"Lifestyle & physical health","dir":"positive"},{"id":4896,"short":"Did not use contraception during latest intercourse","name":"Did not use contraception during latest intercourse, % of students in 8th and 9th year of comprehensive school (2019-)","theme":"Substance use & sexual health","dir":"negative"},{"id":4938,"short":"Has experienced disturbing sexual proposals or harassment during the previous year","name":"Has experienced disturbing sexual proposals or harassment during the previous year, % of students in 8th and 9th year of comprehensive school (2019-)","theme":"Safety, violence & discrimination","dir":"negative"},{"id":4941,"short":"Has experienced sexual violence during the previous year","name":"Has experienced sexual violence during the previous year, % of students in 8th and 9th year of comprehensive school (2019-)","theme":"Safety, violence & discrimination","dir":"negative"},{"id":4944,"short":"A possibility to discuss matters of concern with an adult at school","name":"A possibility to discuss matters of concern with an adult at school, as % of pupils in 8th and 9th year of comprehensive school (2019-)","theme":"School engagement","dir":"positive"},{"id":4953,"short":"A lot of difficulty seeing, hearing or walking","name":"A lot of difficulty seeing, hearing or walking, % of pupils in 8th and 9th year of comprehensive school (2019-2021)","theme":"Lifestyle & physical health","dir":"negative"},{"id":4956,"short":"Has experienced domestic violence by parents during the previous year","name":"Has experienced domestic violence by parents during the previous year, % of pupils in 8th and 9th year of comprehensive school (2019-)","theme":"Family & socioeconomic background","dir":"negative"},{"id":4959,"short":"Experienced mental violence by parents or other caregiving adults during the previous year","name":"Experienced mental violence by parents or other caregiving adults during the previous year, % of pupils in 8th and 9th year of comprehensive school (2019-)","theme":"Family & socioeconomic background","dir":"negative"},{"id":5368,"short":"Physical working conditions in the educational institution interfered with studying","name":"Physical working conditions in the educational institution interfered with studying, % of pupils in the 8th and 9th grade (2017-)","theme":"School engagement","dir":"negative"},{"id":5478,"short":"Physical functioning of children and young people (MOVE! measurement)","name":"Physical functioning of children and young people (MOVE! measurement), % of 8th grade pupils with weak physical functioning","theme":"Lifestyle & physical health","dir":"negative"},{"id":5680,"short":"Very weak experience of social inclusion","name":"Very weak experience of social inclusion, % of pupils in 8th and 9th year of comprehensive school","theme":"School engagement","dir":"negative"}],"schemes":{"Latest":{"24":{"y":2025,"v":[80,80,81,84,80,79,80,76,79,77,81,79,76,82,76,79,81,78,81,79,78,83,80],"p":[10,10,5.5,1,10,15,10,22,15,20,5.5,15,22,3,22,15,5.5,18.5,5.5,15,18.5,2,10]},"28":{"y":2025,"v":[63,67,58,60,51,73,57,61,60,63,62,62,68,63,59,64,61,61,64,62,66,59,48],"p":[8,3,20,16.5,22,1,21,14,16.5,8,11,11,2,8,18.5,5.5,14,14,5.5,11,4,18.5,23]},"319":{"y":2025,"v":[43,44,47,45,47,44,47,49,46,46,42,45,46,42,47,48,47,46,44,47,48,45,46],"p":[3,5,17.5,8,17.5,5,17.5,23,12,12,1.5,8,12,1.5,17.5,21.5,17.5,12,5,17.5,21.5,8,12]},"3241":{"y":2025,"v":[31,28,32,37,39,31,32,33,34,31,30,32,34,32,36,34,34,33,29,35,37,36,44],"p":[5,1,8.5,20.5,22,5,8.5,11.5,14.5,5,3,8.5,14.5,8.5,18.5,14.5,14.5,11.5,2,17,20.5,18.5,23]},"3244":{"y":2025,"v":[17,16,17,19,16,19,17,16,15,19,18,19,16,18,17,18,18,18,19,18,19,19,15],"p":[15.5,19.5,15.5,4,19.5,4,15.5,19.5,22.5,4,10.5,4,19.5,10.5,15.5,10.5,10.5,10.5,4,10.5,4,4,22.5]},"3247":{"y":2025,"v":[50,48,47,46,42,51,51,49,50,52,50,49,42,50,50,51,54,52,53,47,43,45,27],"p":[10,15,16.5,18,21.5,6,6,13.5,10,3.5,10,13.5,21.5,10,10,6,1,3.5,2,16.5,20,19,23]},"3722":{"y":2025,"v":[26,24,28,28,26,26,26,26,28,25,25,27,24,25,30,24,27,25,22,29,27,28,35],"p":[11,3,18.5,18.5,11,11,11,11,18.5,6.5,6.5,15,3,6.5,22,3,15,6.5,1,21,15,18.5,23]},"3725":{"y":2025,"v":[35,34,39,37,46,37,38,44,41,37,38,40,38,37,42,40,39,41,36,39,36,36,35],"p":[2.5,1,15,8.5,23,8.5,12,22,19.5,8.5,12,17.5,12,8.5,21,17.5,15,19.5,5,15,5,5,2.5]},"3728":{"y":2025,"v":[50,51,51,55,52,50,48,48,44,48,49,50,53,52,48,50,52,50,48,50,56,53,52],"p":[13.5,9.5,9.5,2,6.5,13.5,20,20,23,20,17,13.5,3.5,6.5,20,13.5,6.5,13.5,20,13.5,1,3.5,6.5]},"4700":{"y":2025,"v":[69,70,68,67,68,67,66,69,67,69,68,68,67,69,65,68,68,70,70,66,68,66,58],"p":[5.5,2,11,16.5,11,16.5,20,5.5,16.5,5.5,11,11,16.5,5.5,22,11,11,2,2,20,11,20,23]},"4703":{"y":2023,"v":[14,15,17,13,17,13,14,16,16,14,15,13,12,13,16,13,13,12,15,15,14,13,11],"p":[12.5,16.5,22.5,7,22.5,7,12.5,20,20,12.5,16.5,7,2.5,7,20,7,7,2.5,16.5,16.5,12.5,7,1]},"4727":{"y":2025,"v":[28,26,29,30,27,28,31,28,26,28,26,29,25,28,29,27,30,25,29,28,29,28,26],"p":[12,19.5,6,2.5,16.5,12,1,12,19.5,12,19.5,6,22.5,12,6,16.5,2.5,22.5,6,12,6,12,19.5]},"4733":{"y":2025,"v":[3,3,7,5,5,5,8,7,3,7,3,5,6,4,8,5,6,5,6,7,6,5,5],"p":[2.5,2.5,19.5,9.5,9.5,9.5,22.5,19.5,2.5,19.5,2.5,9.5,15.5,5,22.5,9.5,15.5,9.5,15.5,19.5,15.5,9.5,9.5]},"4736":{"y":2025,"v":[73,75,71,72,64,67,67,69,65,72,76,69,68,72,73,66,66,64,71,67,76,71,69],"p":[4.5,3,10,7,22.5,17,17,13,21,7,1.5,13,15,7,4.5,19.5,19.5,22.5,10,17,1.5,10,13]},"4739":{"y":2025,"v":[3,2,3,3,3,3,4,3,3,2,2,3,3,2,3,3,3,3,3,4,3,3,1],"p":[13.5,3.5,13.5,13.5,13.5,13.5,22.5,13.5,13.5,3.5,3.5,13.5,13.5,3.5,13.5,13.5,13.5,13.5,13.5,22.5,13.5,13.5,1]},"4745":{"y":2025,"v":[46,44,48,42,46,41,47,46,49,45,44,46,46,43,47,46,43,44,44,47,45,43,51],"p":[14.5,7.5,21,2,14.5,1,19,14.5,22,10.5,7.5,14.5,14.5,4,19,14.5,4,7.5,7.5,19,10.5,4,23]},"4748":{"y":2023,"v":[4,4,4,4,6,3,5,4,4,3,4,4,3,3,5,4,3,4,3,3,6,4,5],"p":[13,13,13,13,22.5,4,20,13,13,4,13,13,4,4,20,13,4,13,4,4,22.5,13,20]},"4754":{"y":2023,"v":[49,43,42,47,42,46,46,40,46,50,49,47,48,45,43,45,50,47,50,42,44,45,48],"p":[4.5,18.5,21,9,21,12,12,23,12,2,4.5,9,6.5,15,18.5,15,2,9,2,21,17,15,6.5]},"4760":{"y":2025,"v":[29,28,26,24,25,28,30,26,27,26,27,27,26,26,28,30,27,27,28,27,24,23,32],"p":[20,17.5,7,2.5,4,17.5,21.5,7,12.5,7,12.5,12.5,7,7,17.5,21.5,12.5,12.5,17.5,12.5,2.5,1,23]},"4763":{"y":2023,"v":[28,24,24,23,23,28,25,29,28,28,28,27,19,25,29,27,28,24,26,24,24,22,17],"p":[18.5,8,8,4.5,4.5,18.5,11.5,22.5,18.5,18.5,18.5,14.5,2,11.5,22.5,14.5,18.5,8,13,8,8,3,1]},"4781":{"y":2025,"v":[6,5,7,8,8,5,7,7,7,5,6,6,5,6,7,6,7,5,5,7,8,7,5],"p":[10,4,16.5,22,22,4,16.5,16.5,16.5,4,10,10,4,10,16.5,10,16.5,4,4,16.5,22,16.5,4]},"4793":{"y":2023,"v":[16,13,18,20,27,15,15,17,14,16,15,13,25,15,20,16,16,12,15,19,19,21,42],"p":[11.5,2.5,15,18.5,22,7,7,14,4,11.5,7,2.5,21,7,18.5,11.5,11.5,1,7,16.5,16.5,20,23]},"4796":{"y":2023,"v":[29,30,31,32,38,34,28,33,29,30,31,27,35,28,29,30,27,24,25,32,36,37,46],"p":[8,11,13.5,15.5,22,18,5.5,17,8,11,13.5,3.5,19,5.5,8,11,3.5,1,2,15.5,20,21,23]},"4808":{"y":2021,"v":[63,63,56,56,54,67,64,61,64,66,63,61,57,59,60,62,63,67,62,60,54,60,50],"p":[7.5,7.5,19.5,19.5,21.5,1.5,4.5,12.5,4.5,3,7.5,12.5,18,17,15,10.5,7.5,1.5,10.5,15,21.5,15,23]},"4855":{"y":2025,"v":[22,21,22,21,22,20,22,22,24,22,21,23,20,21,25,21,22,21,18,25,22,23,25],"p":[13.5,6.5,13.5,6.5,13.5,2.5,13.5,13.5,20,13.5,6.5,18.5,2.5,6.5,22,6.5,13.5,6.5,1,22,13.5,18.5,22]},"4861":{"y":2025,"v":[33,42,34,32,33,37,33,35,43,34,34,36,38,33,38,40,34,37,34,38,33,34,43],"p":null},"4864":{"y":2025,"v":[14,15,12,12,16,16,16,12,15,14,14,13,17,13,12,16,14,15,15,15,12,11,20],"p":null},"4867":{"y":2025,"v":[12,10,10,10,10,12,12,6,13,10,8,10,11,11,10,10,8,12,10,13,9,9,7],"p":null},"4870":{"y":2023,"v":[4,4,4,4,4,3,4,5,5,5,3,4,5,4,6,5,3,4,4,5,6,4,4],"p":[9.5,9.5,9.5,9.5,9.5,2,9.5,18.5,18.5,18.5,2,9.5,18.5,9.5,22.5,18.5,2,9.5,9.5,18.5,22.5,9.5,9.5]},"4893":{"y":2023,"v":[96,95,95,96,95,94,95,96,95,95,96,95,95,96,94,95,95,94,95,94,94,96,93],"p":[3.5,12,12,3.5,12,20,12,3.5,12,12,3.5,12,12,3.5,20,12,12,20,12,20,20,3.5,23]},"4896":{"y":2025,"v":[22,15,24,27,21,20,21,26,19,20,18,22,18,21,19,16,23,17,17,19,25,26,28],"p":[15.5,1,18,22,13,10.5,13,20.5,8,10.5,5.5,15.5,5.5,13,8,2,17,3.5,3.5,8,19,20.5,23]},"4938":{"y":2025,"v":[20,17,23,25,22,20,24,22,24,19,21,21,17,22,23,22,21,19,20,22,24,23,17],"p":[7,2,18,23,14,7,21,14,21,4.5,10,10,2,14,18,14,10,4.5,7,14,21,18,2]},"4941":{"y":2025,"v":[8,8,10,10,10,8,10,9,10,8,8,8,8,9,9,9,8,8,6,10,11,9,9],"p":[6,6,19.5,19.5,19.5,6,19.5,13.5,19.5,6,6,6,6,13.5,13.5,13.5,6,6,1,19.5,23,13.5,13.5]},"4944":{"y":2025,"v":[49,48,47,44,47,52,51,48,46,50,48,44,50,50,48,56,52,53,51,50,49,47,51],"p":[12.5,15.5,19,22.5,19,3.5,6,15.5,21,9.5,15.5,22.5,9.5,9.5,15.5,1,3.5,2,6,9.5,12.5,19,6]},"4953":{"y":2021,"v":[8,8,9,8,8,8,8,8,9,7,7,7,8,8,8,8,7,8,7,7,9,7,10],"p":[13.5,13.5,21,13.5,13.5,13.5,13.5,13.5,21,4,4,4,13.5,13.5,13.5,13.5,4,13.5,4,4,21,4,23]},"4956":{"y":2025,"v":[8,8,10,11,9,8,9,8,9,7,8,8,9,8,10,9,9,8,7,9,10,10,12],"p":[6.5,6.5,19.5,22,14,6.5,14,6.5,14,1.5,6.5,6.5,14,6.5,19.5,14,14,6.5,1.5,14,19.5,19.5,23]},"4959":{"y":2023,"v":[28,31,31,33,37,29,30,33,30,26,27,27,36,29,30,29,28,29,28,30,30,32,47],"p":[5,16.5,16.5,19.5,22,8.5,13,19.5,13,1,2.5,2.5,21,8.5,13,8.5,5,8.5,5,13,13,18,23]},"5368":{"y":2023,"v":[22,21,31,26,32,24,24,26,25,20,22,25,24,28,27,20,24,21,24,26,35,29,24],"p":[5.5,3.5,21,16,22,9.5,9.5,16,13.5,1.5,5.5,13.5,9.5,19,18,1.5,9.5,3.5,9.5,16,23,20,9.5]},"5478":{"y":2025,"v":[38.4,41.5,38.7,34.7,35.8,46.8,43.9,43.6,46.7,41.3,35.7,43.2,39.9,36.8,43.1,44.9,44,42.5,42,41.4,44.7,34.3,null],"p":[6.24,11.48,7.29,2.05,4.14,23,17.76,16.71,21.95,9.38,3.1,15.67,8.33,5.19,14.62,20.9,18.81,13.57,12.52,10.43,19.86,1,12]},"5680":{"y":2023,"v":[12,11,14,12,16,13,13,12,13,13,12,12,11,12,14,12,11,11,12,14,13,12,12],"p":[9.5,2.5,21,9.5,23,17,17,9.5,17,17,9.5,9.5,2.5,9.5,21,9.5,2.5,2.5,9.5,21,17,9.5,9.5]}},"2025":{"24":{"y":2025,"v":[80,80,81,84,80,79,80,76,79,77,81,79,76,82,76,79,81,78,81,79,78,83,80],"p":[10,10,5.5,1,10,15,10,22,15,20,5.5,15,22,3,22,15,5.5,18.5,5.5,15,18.5,2,10]},"28":{"y":2025,"v":[63,67,58,60,51,73,57,61,60,63,62,62,68,63,59,64,61,61,64,62,66,59,48],"p":[8,3,20,16.5,22,1,21,14,16.5,8,11,11,2,8,18.5,5.5,14,14,5.5,11,4,18.5,23]},"319":{"y":2025,"v":[43,44,47,45,47,44,47,49,46,46,42,45,46,42,47,48,47,46,44,47,48,45,46],"p":[3,5,17.5,8,17.5,5,17.5,23,12,12,1.5,8,12,1.5,17.5,21.5,17.5,12,5,17.5,21.5,8,12]},"3241":{"y":2025,"v":[31,28,32,37,39,31,32,33,34,31,30,32,34,32,36,34,34,33,29,35,37,36,44],"p":[5,1,8.5,20.5,22,5,8.5,11.5,14.5,5,3,8.5,14.5,8.5,18.5,14.5,14.5,11.5,2,17,20.5,18.5,23]},"3244":{"y":2025,"v":[17,16,17,19,16,19,17,16,15,19,18,19,16,18,17,18,18,18,19,18,19,19,15],"p":[15.5,19.5,15.5,4,19.5,4,15.5,19.5,22.5,4,10.5,4,19.5,10.5,15.5,10.5,10.5,10.5,4,10.5,4,4,22.5]},"3247":{"y":2025,"v":[50,48,47,46,42,51,51,49,50,52,50,49,42,50,50,51,54,52,53,47,43,45,27],"p":[10,15,16.5,18,21.5,6,6,13.5,10,3.5,10,13.5,21.5,10,10,6,1,3.5,2,16.5,20,19,23]},"3722":{"y":2025,"v":[26,24,28,28,26,26,26,26,28,25,25,27,24,25,30,24,27,25,22,29,27,28,35],"p":[11,3,18.5,18.5,11,11,11,11,18.5,6.5,6.5,15,3,6.5,22,3,15,6.5,1,21,15,18.5,23]},"3725":{"y":2025,"v":[35,34,39,37,46,37,38,44,41,37,38,40,38,37,42,40,39,41,36,39,36,36,35],"p":[2.5,1,15,8.5,23,8.5,12,22,19.5,8.5,12,17.5,12,8.5,21,17.5,15,19.5,5,15,5,5,2.5]},"3728":{"y":2025,"v":[50,51,51,55,52,50,48,48,44,48,49,50,53,52,48,50,52,50,48,50,56,53,52],"p":[13.5,9.5,9.5,2,6.5,13.5,20,20,23,20,17,13.5,3.5,6.5,20,13.5,6.5,13.5,20,13.5,1,3.5,6.5]},"4700":{"y":2025,"v":[69,70,68,67,68,67,66,69,67,69,68,68,67,69,65,68,68,70,70,66,68,66,58],"p":[5.5,2,11,16.5,11,16.5,20,5.5,16.5,5.5,11,11,16.5,5.5,22,11,11,2,2,20,11,20,23]},"4727":{"y":2025,"v":[28,26,29,30,27,28,31,28,26,28,26,29,25,28,29,27,30,25,29,28,29,28,26],"p":[12,19.5,6,2.5,16.5,12,1,12,19.5,12,19.5,6,22.5,12,6,16.5,2.5,22.5,6,12,6,12,19.5]},"4733":{"y":2025,"v":[3,3,7,5,5,5,8,7,3,7,3,5,6,4,8,5,6,5,6,7,6,5,5],"p":[2.5,2.5,19.5,9.5,9.5,9.5,22.5,19.5,2.5,19.5,2.5,9.5,15.5,5,22.5,9.5,15.5,9.5,15.5,19.5,15.5,9.5,9.5]},"4736":{"y":2025,"v":[73,75,71,72,64,67,67,69,65,72,76,69,68,72,73,66,66,64,71,67,76,71,69],"p":[4.5,3,10,7,22.5,17,17,13,21,7,1.5,13,15,7,4.5,19.5,19.5,22.5,10,17,1.5,10,13]},"4739":{"y":2025,"v":[3,2,3,3,3,3,4,3,3,2,2,3,3,2,3,3,3,3,3,4,3,3,1],"p":[13.5,3.5,13.5,13.5,13.5,13.5,22.5,13.5,13.5,3.5,3.5,13.5,13.5,3.5,13.5,13.5,13.5,13.5,13.5,22.5,13.5,13.5,1]},"4745":{"y":2025,"v":[46,44,48,42,46,41,47,46,49,45,44,46,46,43,47,46,43,44,44,47,45,43,51],"p":[14.5,7.5,21,2,14.5,1,19,14.5,22,10.5,7.5,14.5,14.5,4,19,14.5,4,7.5,7.5,19,10.5,4,23]},"4760":{"y":2025,"v":[29,28,26,24,25,28,30,26,27,26,27,27,26,26,28,30,27,27,28,27,24,23,32],"p":[20,17.5,7,2.5,4,17.5,21.5,7,12.5,7,12.5,12.5,7,7,17.5,21.5,12.5,12.5,17.5,12.5,2.5,1,23]},"4781":{"y":2025,"v":[6,5,7,8,8,5,7,7,7,5,6,6,5,6,7,6,7,5,5,7,8,7,5],"p":[10,4,16.5,22,22,4,16.5,16.5,16.5,4,10,10,4,10,16.5,10,16.5,4,4,16.5,22,16.5,4]},"4855":{"y":2025,"v":[22,21,22,21,22,20,22,22,24,22,21,23,20,21,25,21,22,21,18,25,22,23,25],"p":[13.5,6.5,13.5,6.5,13.5,2.5,13.5,13.5,20,13.5,6.5,18.5,2.5,6.5,22,6.5,13.5,6.5,1,22,13.5,18.5,22]},"4861":{"y":2025,"v":[33,42,34,32,33,37,33,35,43,34,34,36,38,33,38,40,34,37,34,38,33,34,43],"p":null},"4864":{"y":2025,"v":[14,15,12,12,16,16,16,12,15,14,14,13,17,13,12,16,14,15,15,15,12,11,20],"p":null},"4867":{"y":2025,"v":[12,10,10,10,10,12,12,6,13,10,8,10,11,11,10,10,8,12,10,13,9,9,7],"p":null},"4896":{"y":2025,"v":[22,15,24,27,21,20,21,26,19,20,18,22,18,21,19,16,23,17,17,19,25,26,28],"p":[15.5,1,18,22,13,10.5,13,20.5,8,10.5,5.5,15.5,5.5,13,8,2,17,3.5,3.5,8,19,20.5,23]},"4938":{"y":2025,"v":[20,17,23,25,22,20,24,22,24,19,21,21,17,22,23,22,21,19,20,22,24,23,17],"p":[7,2,18,23,14,7,21,14,21,4.5,10,10,2,14,18,14,10,4.5,7,14,21,18,2]},"4941":{"y":2025,"v":[8,8,10,10,10,8,10,9,10,8,8,8,8,9,9,9,8,8,6,10,11,9,9],"p":[6,6,19.5,19.5,19.5,6,19.5,13.5,19.5,6,6,6,6,13.5,13.5,13.5,6,6,1,19.5,23,13.5,13.5]},"4944":{"y":2025,"v":[49,48,47,44,47,52,51,48,46,50,48,44,50,50,48,56,52,53,51,50,49,47,51],"p":[12.5,15.5,19,22.5,19,3.5,6,15.5,21,9.5,15.5,22.5,9.5,9.5,15.5,1,3.5,2,6,9.5,12.5,19,6]},"4956":{"y":2025,"v":[8,8,10,11,9,8,9,8,9,7,8,8,9,8,10,9,9,8,7,9,10,10,12],"p":[6.5,6.5,19.5,22,14,6.5,14,6.5,14,1.5,6.5,6.5,14,6.5,19.5,14,14,6.5,1.5,14,19.5,19.5,23]},"5478":{"y":2025,"v":[38.4,41.5,38.7,34.7,35.8,46.8,43.9,43.6,46.7,41.3,35.7,43.2,39.9,36.8,43.1,44.9,44,42.5,42,41.4,44.7,34.3,null],"p":[6.24,11.48,7.29,2.05,4.14,23,17.76,16.71,21.95,9.38,3.1,15.67,8.33,5.19,14.62,20.9,18.81,13.57,12.52,10.43,19.86,1,12]}},"2023":{"319":{"y":2023,"v":[40,41,43,42,45,39,44,47,44,42,40,42,41,39,43,44,44,42,42,43,46,41,43],"p":[3.5,6,14.5,10,21,1.5,18.5,23,18.5,10,3.5,10,6,1.5,14.5,18.5,18.5,10,10,14.5,22,6,14.5]},"3241":{"y":2023,"v":[31,30,33,36,38,35,34,37,32,31,31,30,32,32,35,35,30,31,31,34,35,35,36],"p":[6,2,12,20.5,23,17,13.5,22,10,6,6,2,10,10,17,17,2,6,6,13.5,17,17,20.5]},"3244":{"y":2023,"v":[15,15,13,16,12,16,15,14,13,16,15,15,13,15,15,17,17,15,17,15,15,16,15],"p":[13,13,21,5.5,23,5.5,13,19,21,5.5,13,13,21,13,13,2,2,13,2,13,13,5.5,13]},"3247":{"y":2023,"v":[60,55,58,55,49,58,61,58,59,60,59,61,49,58,59,58,63,62,62,56,50,54,43],"p":[6.5,17.5,13,17.5,21.5,13,4.5,13,9,6.5,9,4.5,21.5,13,9,13,1,2.5,2.5,16,20,19,23]},"3722":{"y":2023,"v":[18,20,23,22,25,20,21,22,22,19,19,19,17,20,21,18,19,17,19,22,24,23,21],"p":[3.5,11,20.5,17.5,23,11,14,17.5,17.5,7,7,7,1.5,11,14,3.5,7,1.5,7,17.5,22,20.5,14]},"3725":{"y":2023,"v":[32,34,37,34,44,37,35,41,37,34,37,35,36,36,37,38,36,38,36,38,39,36,36],"p":[1,3,15,3,23,15,5.5,22,15,3,15,5.5,9.5,9.5,15,19,9.5,19,9.5,19,21,9.5,9.5]},"3728":{"y":2023,"v":[53,49,49,57,48,52,53,47,47,54,49,52,56,53,52,54,53,52,50,50,51,53,60],"p":[8,19,19,2,21,12.5,8,22.5,22.5,4.5,19,12.5,3,8,12.5,4.5,8,12.5,16.5,16.5,15,8,1]},"4700":{"y":2023,"v":[67,68,65,66,61,64,66,65,64,66,66,66,68,66,65,66,68,69,66,64,65,65,60],"p":[5,3,16,9.5,22,20,9.5,16,20,9.5,9.5,9.5,3,9.5,16,9.5,3,1,9.5,20,16,16,23]},"4703":{"y":2023,"v":[14,15,17,13,17,13,14,16,16,14,15,13,12,13,16,13,13,12,15,15,14,13,11],"p":[12.5,16.5,22.5,7,22.5,7,12.5,20,20,12.5,16.5,7,2.5,7,20,7,7,2.5,16.5,16.5,12.5,7,1]},"4727":{"y":2023,"v":[25,24,26,27,25,22,26,27,24,23,24,26,24,26,26,26,27,22,24,26,26,27,18],"p":[13.5,17,8.5,2.5,13.5,21.5,8.5,2.5,17,20,17,8.5,17,8.5,8.5,8.5,2.5,21.5,17,8.5,8.5,2.5,23]},"4733":{"y":2023,"v":[5,3,10,6,12,4,8,12,4,8,4,4,5,7,7,4,5,4,4,8,10,8,6],"p":[10,1,20.5,12.5,22.5,5,17.5,22.5,5,17.5,5,5,10,14.5,14.5,5,10,5,5,17.5,20.5,17.5,12.5]},"4736":{"y":2023,"v":[71,70,68,71,59,61,65,62,64,66,72,67,64,68,69,61,67,61,69,66,71,68,66],"p":[3,5,9,3,23,21,16,19,17.5,14,1,11.5,17.5,9,6.5,21,11.5,21,6.5,14,3,9,14]},"4739":{"y":2023,"v":[3,3,4,4,7,4,5,5,4,3,3,3,4,4,4,5,4,4,5,4,4,4,5],"p":[3,3,11.5,11.5,23,11.5,20,20,11.5,3,3,3,11.5,11.5,11.5,20,11.5,11.5,20,11.5,11.5,11.5,20]},"4745":{"y":2023,"v":[43,46,45,40,46,42,45,46,48,42,41,44,42,42,42,43,41,40,42,43,47,41,47],"p":[13,19,16.5,1.5,19,8.5,16.5,19,23,8.5,4,15,8.5,8.5,8.5,13,4,1.5,8.5,13,21.5,4,21.5]},"4748":{"y":2023,"v":[4,4,4,4,6,3,5,4,4,3,4,4,3,3,5,4,3,4,3,3,6,4,5],"p":[13,13,13,13,22.5,4,20,13,13,4,13,13,4,4,20,13,4,13,4,4,22.5,13,20]},"4754":{"y":2023,"v":[49,43,42,47,42,46,46,40,46,50,49,47,48,45,43,45,50,47,50,42,44,45,48],"p":[4.5,18.5,21,9,21,12,12,23,12,2,4.5,9,6.5,15,18.5,15,2,9,2,21,17,15,6.5]},"4760":{"y":2023,"v":[33,33,29,25,32,33,32,31,32,32,32,32,32,29,33,36,32,31,32,32,26,25,26],"p":[20.5,20.5,5.5,1.5,13.5,20.5,13.5,7.5,13.5,13.5,13.5,13.5,13.5,5.5,20.5,23,13.5,7.5,13.5,13.5,3.5,1.5,3.5]},"4763":{"y":2023,"v":[28,24,24,23,23,28,25,29,28,28,28,27,19,25,29,27,28,24,26,24,24,22,17],"p":[18.5,8,8,4.5,4.5,18.5,11.5,22.5,18.5,18.5,18.5,14.5,2,11.5,22.5,14.5,18.5,8,13,8,8,3,1]},"4781":{"y":2023,"v":[5,3,5,6,8,5,5,5,6,6,5,5,7,6,6,5,6,5,6,7,7,7,9],"p":[6,1,6,14,22,6,6,6,14,14,6,6,19.5,14,14,6,14,6,14,19.5,19.5,19.5,23]},"4793":{"y":2023,"v":[16,13,18,20,27,15,15,17,14,16,15,13,25,15,20,16,16,12,15,19,19,21,42],"p":[11.5,2.5,15,18.5,22,7,7,14,4,11.5,7,2.5,21,7,18.5,11.5,11.5,1,7,16.5,16.5,20,23]},"4796":{"y":2023,"v":[29,30,31,32,38,34,28,33,29,30,31,27,35,28,29,30,27,24,25,32,36,37,46],"p":[8,11,13.5,15.5,22,18,5.5,17,8,11,13.5,3.5,19,5.5,8,11,3.5,1,2,15.5,20,21,23]},"4855":{"y":2023,"v":[22,21,23,22,25,24,23,24,24,22,22,21,20,22,24,23,21,20,22,23,24,24,28],"p":[8.5,4,13.5,8.5,22,18.5,13.5,18.5,18.5,8.5,8.5,4,1.5,8.5,18.5,13.5,4,1.5,8.5,13.5,18.5,18.5,23]},"4861":{"y":2023,"v":[31,37,32,27,32,31,33,33,37,30,32,36,36,31,30,36,30,34,33,34,29,30,34],"p":null},"4864":{"y":2023,"v":[14,14,13,11,15,15,15,12,15,14,13,14,18,13,14,15,15,17,18,13,11,11,20],"p":null},"4867":{"y":2023,"v":[11,8,9,9,10,13,9,6,11,11,9,12,9,11,9,9,7,12,9,13,8,8,8],"p":null},"4870":{"y":2023,"v":[4,4,4,4,4,3,4,5,5,5,3,4,5,4,6,5,3,4,4,5,6,4,4],"p":[9.5,9.5,9.5,9.5,9.5,2,9.5,18.5,18.5,18.5,2,9.5,18.5,9.5,22.5,18.5,2,9.5,9.5,18.5,22.5,9.5,9.5]},"4893":{"y":2023,"v":[96,95,95,96,95,94,95,96,95,95,96,95,95,96,94,95,95,94,95,94,94,96,93],"p":[3.5,12,12,3.5,12,20,12,3.5,12,12,3.5,12,12,3.5,20,12,12,20,12,20,20,3.5,23]},"4896":{"y":2023,"v":[20,17,25,28,21,18,19,24,19,20,19,20,21,20,23,19,22,15,24,22,27,23,32],"p":[9.5,2,20,22,12.5,3,5.5,18.5,5.5,9.5,5.5,9.5,12.5,9.5,16.5,5.5,14.5,1,18.5,14.5,21,16.5,23]},"4938":{"y":2023,"v":[27,27,29,31,31,29,30,31,29,26,26,28,28,29,31,30,28,27,28,30,31,30,31],"p":[4,4,11.5,20.5,20.5,11.5,15.5,20.5,11.5,1.5,1.5,7.5,7.5,11.5,20.5,15.5,7.5,4,7.5,15.5,20.5,15.5,20.5]},"4941":{"y":2023,"v":[8,6,10,9,11,10,10,11,10,9,8,8,10,9,10,9,8,8,9,10,9,9,16],"p":[4,1,17,10,21.5,17,17,21.5,17,10,4,4,17,10,17,10,4,4,10,17,10,10,23]},"4944":{"y":2023,"v":[47,47,46,44,42,47,46,44,43,51,46,43,52,47,45,52,48,49,52,47,42,44,52],"p":[10,10,14,18,22.5,10,14,18,20.5,5,14,20.5,2.5,10,16,2.5,7,6,2.5,10,22.5,18,2.5]},"4956":{"y":2023,"v":[11,11,13,15,14,10,13,13,12,10,11,10,12,12,13,12,11,11,10,12,12,14,16],"p":[7,7,17.5,22,20.5,2.5,17.5,17.5,12.5,2.5,7,2.5,12.5,12.5,17.5,12.5,7,7,2.5,12.5,12.5,20.5,23]},"4959":{"y":2023,"v":[28,31,31,33,37,29,30,33,30,26,27,27,36,29,30,29,28,29,28,30,30,32,47],"p":[5,16.5,16.5,19.5,22,8.5,13,19.5,13,1,2.5,2.5,21,8.5,13,8.5,5,8.5,5,13,13,18,23]},"5368":{"y":2023,"v":[22,21,31,26,32,24,24,26,25,20,22,25,24,28,27,20,24,21,24,26,35,29,24],"p":[5.5,3.5,21,16,22,9.5,9.5,16,13.5,1.5,5.5,13.5,9.5,19,18,1.5,9.5,3.5,9.5,16,23,20,9.5]},"5478":{"y":2023,"v":[37.9,46.4,42.2,37.2,38.2,46.8,40.9,41.7,47.7,41,36.9,40.3,40.3,37.7,43,45,40.5,42.9,42,42.2,44.8,34.7,null],"p":[5.19,20.9,15.14,3.1,6.24,21.95,10.43,12.52,23,11.48,2.05,7.81,7.81,4.14,17.76,19.86,9.38,16.71,13.57,15.14,18.81,1,12]},"5680":{"y":2023,"v":[12,11,14,12,16,13,13,12,13,13,12,12,11,12,14,12,11,11,12,14,13,12,12],"p":[9.5,2.5,21,9.5,23,17,17,9.5,17,17,9.5,9.5,2.5,9.5,21,9.5,2.5,2.5,9.5,21,17,9.5,9.5]}},"2021":{"319":{"y":2021,"v":[40,43,45,43,48,44,45,44,41,41,38,42,41,40,44,44,43,41,43,42,46,41,34],"p":[3.5,13.5,20.5,13.5,23,17.5,20.5,17.5,7,7,2,10.5,7,3.5,17.5,17.5,13.5,7,13.5,10.5,22,7,1]},"3241":{"y":2021,"v":[26,30,30,32,33,25,31,29,29,27,27,28,29,28,28,30,24,28,26,29,29,29,38],"p":[3.5,18,18,21,22,2,20,13.5,13.5,5.5,5.5,8.5,13.5,8.5,8.5,18,1,8.5,3.5,13.5,13.5,13.5,23]},"3244":{"y":2021,"v":[22,21,18,23,18,23,22,20,20,26,22,20,19,21,22,24,25,22,22,23,21,21,22],"p":[10,15.5,22.5,5,22.5,5,10,19,19,1,10,19,21,15.5,10,3,2,10,10,5,15.5,15.5,10]},"3722":{"y":2021,"v":[18,20,23,24,24,17,19,18,20,19,18,20,19,21,21,18,16,17,17,22,24,21,26],"p":[6.5,13,19,21,21,3,10,6.5,13,10,6.5,13,10,16,16,6.5,1,3,3,18,21,16,23]},"3725":{"y":2021,"v":[35,38,44,42,48,37,37,45,39,37,38,38,40,42,44,43,39,41,39,42,42,38,37],"p":[1,7.5,20.5,16.5,23,3.5,3.5,22,11,3.5,7.5,7.5,13,16.5,20.5,19,11,14,11,16.5,16.5,7.5,3.5]},"3728":{"y":2021,"v":[59,56,57,61,58,58,57,56,55,59,57,54,54,58,58,59,62,58,57,59,58,60,53],"p":[5.5,18.5,15.5,2,10.5,10.5,15.5,18.5,20,5.5,15.5,21.5,21.5,10.5,10.5,5.5,1,10.5,15.5,5.5,10.5,3,23]},"4700":{"y":2021,"v":[71,69,67,65,64,69,69,70,66,70,69,67,69,68,68,69,73,69,69,68,66,68,62],"p":[2,8.5,17.5,21,22,8.5,8.5,3.5,19.5,3.5,8.5,17.5,8.5,14.5,14.5,8.5,1,8.5,8.5,14.5,19.5,14.5,23]},"4703":{"y":2021,"v":[12,13,15,13,12,11,14,12,14,13,13,13,10,13,12,13,11,11,13,12,13,12,13],"p":[7.5,15.5,23,15.5,7.5,3,21.5,7.5,21.5,15.5,15.5,15.5,1,15.5,7.5,15.5,3,3,15.5,7.5,15.5,7.5,15.5]},"4727":{"y":2021,"v":[25,23,25,25,23,25,25,24,24,24,24,24,25,25,25,22,25,21,23,24,24,26,20],"p":[6,19,6,6,19,6,6,14,14,14,14,14,6,6,6,21,6,22,19,14,14,1,23]},"4733":{"y":2021,"v":[2,2,3,2,3,2,3,4,2,2,2,2,3,2,2,3,2,2,2,3,2,2,4],"p":[8,8,18.5,8,18.5,8,18.5,22.5,8,8,8,8,18.5,8,8,18.5,8,8,8,18.5,8,8,22.5]},"4736":{"y":2021,"v":[69,71,63,70,60,61,63,62,61,66,70,62,64,64,65,60,67,59,63,63,70,68,69],"p":[5.5,1,14.5,3,21.5,19.5,14.5,17.5,19.5,9,3,17.5,11.5,11.5,10,21.5,8,23,14.5,14.5,3,7,5.5]},"4739":{"y":2021,"v":[4,4,5,3,6,4,4,4,4,4,3,4,5,4,5,5,3,5,4,5,4,4,4],"p":[10,10,19.5,2,23,10,10,10,10,10,2,10,19.5,10,19.5,19.5,2,19.5,10,19.5,10,10,10]},"4745":{"y":2021,"v":[37,39,44,40,43,35,41,39,43,38,39,41,38,41,41,39,36,36,39,39,42,37,48],"p":[4.5,10.5,22,14,20.5,1,16.5,10.5,20.5,6.5,10.5,16.5,6.5,16.5,16.5,10.5,2.5,2.5,10.5,10.5,19,4.5,23]},"4754":{"y":2021,"v":[53,52,49,56,51,50,52,53,50,58,52,49,52,52,52,51,61,51,56,52,54,53,51],"p":[7,12,22.5,3.5,17.5,20.5,12,7,20.5,2,12,22.5,12,12,12,17.5,1,17.5,3.5,12,5,7,17.5]},"4760":{"y":2021,"v":[26,27,24,23,28,24,26,29,27,28,26,28,26,25,28,28,24,26,30,27,26,22,27],"p":[9.5,14.5,4,2,19,4,9.5,22,14.5,19,9.5,19,9.5,6,19,19,4,9.5,23,14.5,9.5,1,14.5]},"4763":{"y":2021,"v":[33,28,30,31,29,31,30,35,35,34,33,33,26,32,34,31,32,30,33,31,32,27,25],"p":[17.5,4,7,10.5,5,10.5,7,22.5,22.5,20.5,17.5,17.5,2,14,20.5,10.5,14,7,17.5,10.5,14,3,1]},"4781":{"y":2021,"v":[6,6,6,6,6,4,6,6,5,5,5,6,6,6,5,6,4,5,4,6,5,6,10],"p":[16,16,16,16,16,2,16,16,6.5,6.5,6.5,16,16,16,6.5,16,2,6.5,2,16,6.5,16,23]},"4793":{"y":2021,"v":[14,17,17,20,20,10,14,12,12,15,13,14,24,18,16,16,11,12,12,15,18,19,44],"p":[9,15.5,15.5,20.5,20.5,1,9,4.5,4.5,11.5,7,9,22,17.5,13.5,13.5,2,4.5,4.5,11.5,17.5,19,23]},"4796":{"y":2021,"v":[28,29,30,37,32,24,26,26,29,30,30,29,35,28,26,25,24,24,24,28,34,34,45],"p":[10,13,16,22,18,2.5,7,7,13,16,16,13,21,10,7,5,2.5,2.5,2.5,10,19.5,19.5,23]},"4808":{"y":2021,"v":[63,63,56,56,54,67,64,61,64,66,63,61,57,59,60,62,63,67,62,60,54,60,50],"p":[7.5,7.5,19.5,19.5,21.5,1.5,4.5,12.5,4.5,3,7.5,12.5,18,17,15,10.5,7.5,1.5,10.5,15,21.5,15,23]},"4855":{"y":2021,"v":[21,22,23,23,25,20,22,20,23,21,20,22,19,21,21,20,18,21,21,22,22,21,25],"p":[10,16,20,20,22.5,4.5,16,4.5,20,10,4.5,16,2,10,10,4.5,1,10,10,16,16,10,22.5]},"4861":{"y":2021,"v":[32,38,32,29,34,35,32,34,41,29,33,36,33,31,31,33,27,37,32,34,28,29,39],"p":null},"4864":{"y":2021,"v":[10,17,13,10,14,13,13,12,12,13,12,12,17,13,11,15,13,16,15,13,9,11,22],"p":null},"4867":{"y":2021,"v":[11,9,10,11,13,11,11,9,10,10,9,13,9,12,11,9,5,10,10,12,11,9,7],"p":null},"4870":{"y":2021,"v":[5,5,5,6,6,4,6,6,4,5,4,4,5,4,6,5,4,4,5,5,8,4,5],"p":[13,13,13,20,20,4.5,20,20,4.5,13,4.5,4.5,13,4.5,20,13,4.5,4.5,13,13,23,4.5,13]},"4893":{"y":2021,"v":[96,96,96,96,95,95,95,96,95,96,97,95,95,96,95,96,97,96,95,95,94,97,95],"p":[8,8,8,8,17.5,17.5,17.5,8,17.5,8,2,17.5,17.5,8,17.5,8,2,8,17.5,17.5,23,2,17.5]},"4896":{"y":2021,"v":[19,22,20,22,14,19,20,20,18,24,22,20,20,19,21,17,16,17,19,19,22,19,23],"p":[8.5,19.5,14,19.5,1,8.5,14,14,5,23,19.5,14,14,8.5,17,3.5,2,3.5,8.5,8.5,19.5,8.5,22]},"4938":{"y":2021,"v":[29,29,33,33,32,27,31,32,29,26,28,31,27,32,31,30,27,28,29,31,32,31,29],"p":[9,9,22.5,22.5,19.5,3,15,19.5,9,1,5.5,15,3,19.5,15,12,3,5.5,9,15,19.5,15,9]},"4941":{"y":2021,"v":[9,9,11,10,11,8,9,10,10,7,8,10,11,10,11,10,8,8,9,9,9,9,16],"p":[9,9,20.5,15.5,20.5,3.5,9,15.5,15.5,1,3.5,15.5,20.5,15.5,20.5,15.5,3.5,3.5,9,9,9,9,23]},"4944":{"y":2021,"v":[45,47,41,42,42,45,44,45,42,47,43,43,48,45,43,49,49,49,46,46,41,43,50],"p":[11.5,6.5,22.5,20,20,11.5,14,11.5,20,6.5,16.5,16.5,5,11.5,16.5,3,3,3,8.5,8.5,22.5,16.5,1]},"4953":{"y":2021,"v":[8,8,9,8,8,8,8,8,9,7,7,7,8,8,8,8,7,8,7,7,9,7,10],"p":[13.5,13.5,21,13.5,13.5,13.5,13.5,13.5,21,4,4,4,13.5,13.5,13.5,13.5,4,13.5,4,4,21,4,23]},"4956":{"y":2021,"v":[11,14,14,15,14,11,12,13,12,11,12,11,12,13,13,12,11,12,12,12,12,12,17],"p":[3,20,20,22,20,3,10.5,17,10.5,3,10.5,3,10.5,17,17,10.5,3,10.5,10.5,10.5,10.5,10.5,23]},"4959":{"y":2021,"v":[28,32,33,35,36,29,30,31,31,29,29,30,36,31,33,30,28,30,29,31,32,32,47],"p":[1.5,16,18.5,20,21.5,4.5,8.5,12.5,12.5,4.5,4.5,8.5,21.5,12.5,18.5,8.5,1.5,8.5,4.5,12.5,16,16,23]},"5478":{"y":2021,"v":[38.9,49.3,40.4,40.2,40.9,45.7,46.3,43.2,46.6,42.5,37.6,43.9,40.5,36.6,41.3,46.5,41.2,44.2,43.6,42.6,44.9,35.4,null],"p":[4.14,23,6.24,5.19,8.33,18.81,19.86,13.57,21.95,11.48,3.1,15.67,7.29,2.05,10.43,20.9,9.38,16.71,14.62,12.52,17.76,1,12]},"5680":{"y":2021,"v":[10,12,13,13,13,11,11,11,13,11,11,12,10,12,13,11,9,10,10,12,12,11,13],"p":[3.5,15,20.5,20.5,20.5,9,9,9,20.5,9,9,15,3.5,15,20.5,9,1,3.5,3.5,15,15,9,20.5]}}}};
+const THEMES = ['School engagement','Mental health & life satisfaction','Family & socioeconomic background','Safety, violence & discrimination','Substance use & sexual health','Lifestyle & physical health','Access to support services'];
+const SCHEME_LABEL = {Latest:'most recent survey year per indicator','2025':'2025 survey','2023':'2023 survey','2021':'2021 survey'};
+const WORDS = {4:'four',5:'five',6:'six'};
+const state = {scheme:'Latest', topN:6, county:null, ind:null};
+const $ = (id) => document.getElementById(id);
+const fmt1 = (v) => v == null ? '–' : (Math.round(v*10)/10).toLocaleString('en-US',{maximumFractionDigits:1});
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const NS = 'http://www.w3.org/2000/svg';
+const sv = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const IND = Object.fromEntries(DATA.indicators.map(i => [i.id, i]));
+const dirLabel = (i) => i.dir === 'excluded' ? ['not scored','pill muted'] : i.dir === 'positive' ? ['higher % = better','pill'] : ['higher % = worse','pill worse'];
+
+// precompute totals and theme averages per scheme
+const TOT = {}, TH = {};
+for (const [sch, inds] of Object.entries(DATA.schemes)) {
+  const tot = DATA.areas.map((a) => ({area:a, total:0, n:0}));
+  const th = DATA.areas.map(() => ({}));
+  for (const [id, rec] of Object.entries(inds)) {
+    const ind = IND[id]; if (ind.dir === 'excluded') continue;
+    rec.p.forEach((p, k) => {
+      tot[k].total += p; tot[k].n += 1;
+      const t = th[k][ind.theme] || (th[k][ind.theme] = {s:0, n:0}); t.s += p; t.n += 1;
+    });
+  }
+  tot.forEach((r, k) => { r.total = Math.round(r.total*10)/10; r.max = r.n*23; r.share = Math.round(r.total/r.max*1000)/10; r.k = k; });
+  tot.sort((a, b) => b.total - a.total);
+  tot.forEach((r, i) => { r.rank = i > 0 && r.total === tot[i-1].total ? tot[i-1].rank : i+1; });
+  TOT[sch] = tot; TH[sch] = th;
+}
+const totals = () => TOT[state.scheme];
+const topSet = () => new Set(totals().slice(0, state.topN).map(r => r.area));
+
+function tipFor(box) {
+  let tip = box.querySelector('.tip');
+  if (!tip) { tip = el('div','tip'); tip.hidden = true; box.appendChild(tip); }
+  return {
+    show(ev, title, lines) {
+      tip.replaceChildren(el('b', null, title), ...lines.map(l => el('div', null, l)));
+      tip.hidden = false;
+      const r = box.getBoundingClientRect();
+      let x = ev.clientX - r.left + 12; const y = ev.clientY - r.top + 12;
+      if (x + tip.offsetWidth > box.clientWidth) x = Math.max(0, ev.clientX - r.left - tip.offsetWidth - 12);
+      tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    },
+    hide() { tip.hidden = true; }
+  };
+}
+
+function barChart(box, rows, opts) {
+  box.replaceChildren();
+  const W = box.clientWidth || 700, rowH = opts.rowH, H = rows.length*rowH + 8;
+  const svg = sv('svg', {viewBox:`0 0 ${W} ${H}`, height:H, role:'img', 'aria-label':opts.aria});
+  box.appendChild(svg);
+  const labels = rows.map((r, i) => { const t = sv('text', {x:0, y:i*rowH + rowH/2 + 4}); t.textContent = opts.label(r); if (opts.isTop(r)) t.setAttribute('class','top'); svg.appendChild(t); return t; });
+  const lw = Math.max(...labels.map(t => t.getComputedTextLength()));
+  const left = lw + 10, right = opts.right;
+  const max = Math.max(...rows.map(opts.value));
+  const sc = (v) => v / max * Math.max(40, W - left - right);
+  const tip = tipFor(box);
+  rows.forEach((r, i) => {
+    const rect = sv('rect', {x:left, y:i*rowH + 4, height:rowH - 8, width:sc(opts.value(r)), rx:2});
+    rect.style.fill = opts.isTop(r) ? 'var(--accent)' : 'var(--bar)';
+    rect.addEventListener('pointermove', (ev) => tip.show(ev, opts.tipTitle(r), opts.tipLines(r)));
+    rect.addEventListener('pointerleave', () => tip.hide());
+    svg.appendChild(rect);
+    const t = sv('text', {x:left + sc(opts.value(r)) + 4, y:i*rowH + rowH/2 + 4}); t.textContent = opts.end(r); svg.appendChild(t);
+  });
+}
+
+function drawHeader() {
+  const t = totals();
+  $('n-ind').textContent = t[0].n;
+  $('scheme-label').textContent = SCHEME_LABEL[state.scheme];
+  $('topn-word').textContent = WORDS[state.topN];
+  const names = t.slice(0, state.topN).map(r => r.area);
+  $('lede-top').textContent = names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+}
+
+function drawTopCards() {
+  const box = $('top-cards'); box.replaceChildren();
+  for (const r of totals().slice(0, state.topN)) {
+    const c = el('div','tc');
+    const meta = el('div','tc-meta'); const m = el('span','meter'); const mi = el('i'); mi.style.width = r.share + '%'; m.appendChild(mi);
+    meta.append(m, el('span', null, r.share + '%'));
+    c.append(el('div','tc-rank', r.rank), el('div','tc-name', r.area), el('div','tc-score', Math.round(r.total).toLocaleString('en-US')), meta);
+    box.appendChild(c);
+  }
+}
+
+function drawRankChart() {
+  const t = totals(), top = topSet();
+  barChart($('rank-chart'), t, {
+    rowH:24, right:44, value:r => r.total, label:r => r.rank + '. ' + r.area, isTop:r => top.has(r.area), end:r => Math.round(r.total),
+    tipTitle:r => r.area, tipLines:r => ['Rank ' + r.rank + ' of ' + t.length, 'Total ' + fmt1(r.total) + ' of ' + r.max, r.n + ' indicators'],
+    aria:'Bar chart of total challenge score for all 23 areas, highest first: ' + t.slice(0, state.topN).map(r => r.area + ' ' + Math.round(r.total)).join(', ')
+  });
+}
+
+function drawHeat() {
+  const box = $('theme-heat'); box.replaceChildren();
+  const top = topSet(), th = TH[state.scheme];
+  for (const r of totals()) {
+    const tr = el('tr', top.has(r.area) ? 'is-top' : null);
+    tr.append(el('td','num', r.rank), el('td', null, r.area));
+    for (const theme of THEMES) {
+      const c = th[r.k][theme]; const td = el('td','hc');
+      if (c) {
+        const avg = Math.round(c.s/c.n*10)/10; td.textContent = avg.toFixed(1);
+        const pct = Math.round(Math.max(0, (avg-1)/22) * 85);
+        td.style.background = `color-mix(in srgb, var(--crit) ${pct}%, transparent)`;
+        if (pct > 55) td.style.color = '#fff';
+        td.title = theme + ': ' + avg.toFixed(1) + ' average points over ' + c.n + ' indicators';
+      } else td.textContent = '–';
+      tr.appendChild(td);
+    }
+    box.appendChild(tr);
+  }
+}
+
+function drawCountySelect() {
+  const t = totals(), sel = $('county-select');
+  if (!state.county) state.county = t[0].area;
+  sel.replaceChildren(...t.map(r => new Option(r.rank + '. ' + r.area, r.area)));
+  sel.value = state.county;
+}
+
+function drawCounty() {
+  const t = totals(); const r = t.find(x => x.area === state.county) || t[0];
+  const stat = (k, v) => { const d = el('div','stat'); d.append(el('span','k',k), el('span','v',v)); return d; };
+  $('county-summary').replaceChildren(stat('Rank (of ' + t.length + ')', String(r.rank)), stat('Total score', fmt1(r.total)), stat('% of maximum', r.share + '%'), stat('Indicators scored', String(r.n)));
+  const rows = Object.entries(DATA.schemes[state.scheme]).map(([id, rec]) => ({ind:IND[id], year:rec.y, v:rec.v[r.k], p:rec.p ? rec.p[r.k] : null}))
+    .sort((a, b) => (b.ind.dir === 'excluded' ? -1 : b.p) - (a.ind.dir === 'excluded' ? -1 : a.p));
+  const body = $('county-table'); body.replaceChildren();
+  for (const x of rows) {
+    const scored = x.ind.dir !== 'excluded';
+    const tr = el('tr');
+    const c0 = el('td', null, x.ind.short); c0.title = x.ind.name;
+    const c1 = el('td', null, x.ind.theme); c1.style.color = 'var(--muted)';
+    const c4 = el('td','num');
+    if (!scored) c4.textContent = '–';
+    else {
+      const s = el('span', null, fmt1(x.p)); if (x.v == null) s.title = 'No data: middle score given';
+      const bar = el('span','ptsbar'); const bi = el('i'); bi.style.width = Math.round(x.p/23*100) + '%'; bi.style.background = x.p >= 17 ? 'var(--crit)' : 'var(--bar)'; bar.appendChild(bi);
+      c4.append(s, bar);
+    }
+    const [txt, cls] = dirLabel(x.ind); const c5 = el('td'); c5.appendChild(el('span', cls, txt));
+    tr.append(c0, c1, el('td','num', x.year), el('td','num', x.v == null ? 'no data' : String(x.v)), c4, c5);
+    body.appendChild(tr);
+  }
+}
+
+function drawIndSelect() {
+  const ids = Object.keys(DATA.schemes[state.scheme]).map(Number);
+  const list = ids.map(id => IND[id]).sort((a, b) => a.theme.localeCompare(b.theme) || a.short.localeCompare(b.short));
+  if (!state.ind || !ids.includes(state.ind)) state.ind = list[0].id;
+  const groups = {};
+  for (const i of list) { if (!groups[i.theme]) { groups[i.theme] = document.createElement('optgroup'); groups[i.theme].label = i.theme; } groups[i.theme].appendChild(new Option(i.short + (i.dir === 'excluded' ? ' (not scored)' : ''), String(i.id))); }
+  const sel = $('ind-select'); sel.replaceChildren(...Object.values(groups)); sel.value = String(state.ind);
+}
+
+function drawIndicator() {
+  const ind = IND[state.ind], rec = DATA.schemes[state.scheme][state.ind];
+  $('ind-info').textContent = ind.name + ' · ' + rec.y + ' · ' + dirLabel(ind)[0];
+  const top = topSet();
+  const rows = DATA.areas.map((a, k) => ({area:a, v:rec.v[k], p:rec.p ? rec.p[k] : null})).filter(r => r.v != null).sort((a, b) => b.v - a.v);
+  barChart($('ind-chart'), rows, {
+    rowH:22, right:96, value:r => r.v, label:r => r.area, isTop:r => top.has(r.area),
+    end:r => r.v + '%' + (r.p == null ? '' : ' · ' + fmt1(r.p) + ' pt'),
+    tipTitle:r => r.area, tipLines:r => [r.v + '% (' + rec.y + ')', r.p == null ? 'Not scored' : fmt1(r.p) + ' points'],
+    aria:'Bar chart of ' + ind.short + ' by area, highest ' + rows[0].area + ' ' + rows[0].v + '%, lowest ' + rows[rows.length-1].area + ' ' + rows[rows.length-1].v + '%'
+  });
+}
+
+function drawRankTable() {
+  const body = $('rank-table'); body.replaceChildren(); const top = topSet();
+  for (const r of totals()) {
+    const tr = el('tr', top.has(r.area) ? 'is-top' : null);
+    [String(r.rank), r.area, fmt1(r.total), String(r.max), r.share + '%', String(r.n)].forEach((v, i) => tr.appendChild(el('td', i === 1 ? null : 'num', v)));
+    body.appendChild(tr);
+  }
+}
+
+function drawAll() {
+  drawHeader(); drawTopCards(); drawRankChart(); drawHeat(); drawCountySelect(); drawCounty(); drawIndSelect(); drawIndicator(); drawRankTable();
+}
+function drawVisibleCharts() { drawRankChart(); drawIndicator(); }
+
+function showTab(id) {
+  const panels = [...document.querySelectorAll('section[role=tabpanel]')];
+  if (!panels.some(p => p.id === id)) id = 'overview';
+  panels.forEach(p => p.hidden = p.id !== id);
+  document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.tab === id; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
+  drawVisibleCharts();
+  return id;
+}
+
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { const id = showTab(b.dataset.tab); history.replaceState(null, '', '#' + id); }));
+$('ctl-scheme').addEventListener('change', (e) => { state.scheme = e.target.value; drawAll(); });
+$('ctl-topn').addEventListener('change', (e) => { state.topN = +e.target.value; drawAll(); });
+$('county-select').addEventListener('change', (e) => { state.county = e.target.value; drawCounty(); });
+$('ind-select').addEventListener('change', (e) => { state.ind = +e.target.value; drawIndicator(); });
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawVisibleCharts, 120); });
+window.addEventListener('beforeprint', () => { document.querySelectorAll('section[role=tabpanel]').forEach(p => p.hidden = false); drawVisibleCharts(); });
+window.addEventListener('afterprint', () => showTab((location.hash || '#overview').slice(1)));
+
+drawAll();
+showTab((location.hash || '#overview').slice(1));
+</script>
+</body>
+</html>
